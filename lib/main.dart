@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'navigation/tool_router.dart';
+import 'panoramic/panoramic_tool.dart';
 import 'widgets/calculator_form.dart';
 import 'widgets/guide_link.dart';
 import 'dart:convert';
@@ -14,12 +16,28 @@ void main() {
   LabelGroupHandler.initialize().then((_) => runApp(const EarthCurvatureApp()));
 }
 
-class EarthCurvatureApp extends StatelessWidget {
+class EarthCurvatureApp extends StatefulWidget {
   const EarthCurvatureApp({super.key});
 
   @override
+  State<EarthCurvatureApp> createState() => _EarthCurvatureAppState();
+}
+
+class _EarthCurvatureAppState extends State<EarthCurvatureApp> {
+  late final _router = ToolRouter(
+    builder: (panoramic, select) =>
+        HomePage(panoramic: panoramic, onSelect: select),
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'Beyond Horizon Calculator',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -36,16 +54,16 @@ class EarthCurvatureApp extends StatelessWidget {
         useMaterial3: true,
       ),
       themeMode: ThemeMode.system,
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const HomePage(),
-      },
+      routerDelegate: _router,
+      routeInformationParser: const ToolRouteParser(),
     );
   }
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, required this.panoramic, required this.onSelect});
+  final bool panoramic;
+  final ValueChanged<bool> onSelect;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -53,6 +71,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   List<MenuItem> _menuItems = [];
+  bool get _panoramic => widget.panoramic;
   void _showAboutDialog() {
     showDialog(
       context: context,
@@ -62,7 +81,8 @@ class _HomePageState extends State<HomePage> {
           content: const SingleChildScrollView(
             child: ListBody(
               children: [
-                Text('A horizon visibility calculator to show how much of a distant object is hidden by Earth\'s curvature'),
+                Text(
+                    'A horizon visibility calculator to show how much of a distant object is hidden by Earth\'s curvature'),
                 SizedBox(height: 16),
                 Text('Features:'),
                 Text('• Real-time calculations'),
@@ -151,12 +171,13 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-            const SizedBox(height: 8),  // Add spacing between links
+            const SizedBox(height: 8), // Add spacing between links
             InkWell(
-              onTap: () => _launchURL('https://www.facebook.com/groups/1129036478659732'),
+              onTap: () => _launchURL(
+                  'https://www.facebook.com/groups/1129036478659732'),
               child: const Row(
                 children: [
-                  Icon(Icons.facebook_outlined),  // Using Facebook icon
+                  Icon(Icons.facebook_outlined), // Using Facebook icon
                   SizedBox(width: 8),
                   Text('Join "Beyond Horizon" on Facebook'),
                 ],
@@ -189,7 +210,8 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _loadMenuItems() async {
     try {
-      final String jsonString = await rootBundle.loadString('assets/info/menu_items.json');
+      final String jsonString =
+          await rootBundle.loadString('assets/info/menu_items.json');
       final Map<String, dynamic> jsonMap = json.decode(jsonString);
       setState(() {
         _menuItems = (jsonMap['menu_items'] as List)
@@ -261,9 +283,7 @@ class _HomePageState extends State<HomePage> {
             Stack(
               children: [
                 // Image
-                SizedBox(
-                  height: 160, // Made slightly taller to accommodate text
-                  width: double.infinity,
+                Positioned.fill(
                   child: ClipRect(
                     child: Align(
                       alignment: Alignment.center,
@@ -278,38 +298,43 @@ class _HomePageState extends State<HomePage> {
                 ),
                 // Title and description overlay
                 Container(
-                  height: 160,
+                  constraints: const BoxConstraints(minHeight: 160),
                   width: double.infinity,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        Colors.black.withOpacity(0.65),  // Darker on left
-                        Colors.black.withOpacity(0.48),  // Current opacity in middle
-                        Colors.black.withOpacity(0.05),  // Almost transparent on right
+                        Colors.black.withOpacity(0.65), // Darker on left
+                        Colors.black
+                            .withOpacity(0.48), // Current opacity in middle
+                        Colors.black
+                            .withOpacity(0.05), // Almost transparent on right
                       ],
-                      stops: const [0.0, 0.5, 1.0],  // Even distribution
+                      stops: const [0.0, 0.5, 1.0], // Even distribution
                     ),
                   ),
                   child: SafeArea(
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.fromLTRB(16, 56, 16, 20),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Beyond Horizon Calculator',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              'Beyond Horizon Calculator',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                           SizedBox(height: 8),
                           Text(
-                            'A horizon visibility calculator to show how much of a distant object is hidden by Earth\'s curvature',
+                            'Explore how Earth’s curvature shapes what you can see.',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.white,
@@ -355,7 +380,8 @@ class _HomePageState extends State<HomePage> {
                                                 'assets/icons/twitter_x.svg',
                                                 width: 14,
                                                 height: 14,
-                                                colorFilter: const ColorFilter.mode(
+                                                colorFilter:
+                                                    const ColorFilter.mode(
                                                   Colors.blue,
                                                   BlendMode.srcIn,
                                                 ),
@@ -366,7 +392,8 @@ class _HomePageState extends State<HomePage> {
                                               item.description,
                                               style: const TextStyle(
                                                 color: Colors.blue,
-                                                decoration: TextDecoration.underline,
+                                                decoration:
+                                                    TextDecoration.underline,
                                                 fontSize: 14,
                                               ),
                                             ),
@@ -387,23 +414,77 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Left side - Calculator
-                Expanded(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        CalculatorForm(),
-                      ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Row(
+                children: [
+                  for (final panoramic in [false, true])
+                    Expanded(
+                      child: Semantics(
+                        selected: _panoramic == panoramic,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(0, 48),
+                            backgroundColor: _panoramic == panoramic
+                                ? Theme.of(context)
+                                    .colorScheme
+                                    .secondaryContainer
+                                : null,
+                            foregroundColor: _panoramic == panoramic
+                                ? Theme.of(context)
+                                    .colorScheme
+                                    .onSecondaryContainer
+                                : null,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: _panoramic == panoramic
+                                  ? BorderSide(
+                                      color:
+                                          Theme.of(context).colorScheme.primary)
+                                  : BorderSide.none,
+                            ),
+                          ),
+                          onPressed: () => Router.navigate(
+                              context, () => widget.onSelect(panoramic)),
+                          child: Text(
+                            panoramic
+                                ? 'Panoramic horizon'
+                                : 'Beyond the horizon',
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(_panoramic
+                    ? 'Explore why horizontal curvature is hard to see, even from an airliner. Change your altitude and field of view to compare the views.'
+                    : 'Calculate how much of a distant object is hidden by Earth’s curvature.'),
+              ),
+            ),
+            Visibility(
+              visible: !_panoramic,
+              maintainState: true,
+              child: ExcludeFocus(
+                excluding: _panoramic,
+                child: const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: CalculatorForm(),
                 ),
-              ],
+              ),
+            ),
+            Visibility(
+              visible: _panoramic,
+              maintainState: true,
+              child: ExcludeFocus(
+                excluding: !_panoramic,
+                child: PanoramicTool(active: _panoramic),
+              ),
             ),
           ],
         ),

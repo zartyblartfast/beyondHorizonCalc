@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
 import '../../services/preset_info_service.dart';
-import 'dart:html' as html;
+import 'report_download_stub.dart'
+    if (dart.library.js_interop) 'report_download_web.dart';
 
 class ReportDialog extends StatefulWidget {
   const ReportDialog({super.key});
@@ -63,17 +64,7 @@ $_reportContent
 </html>
 ''';
 
-    // Create a blob from the HTML content
-    final blob = html.Blob([htmlDocument], 'text/html');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    
-    // Create a link element and trigger download
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', 'long_line_of_sight_report.html')
-      ..click();
-
-    // Clean up
-    html.Url.revokeObjectUrl(url);
+    downloadReport(htmlDocument);
   }
 
   Future<void> _copyToClipboard() async {

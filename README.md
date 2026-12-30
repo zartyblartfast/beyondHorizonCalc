@@ -36,6 +36,9 @@ BeyondHorizonCalc/
 
 ## Technical Documentation
 
+- [Panoramic Horizon specification](documentation/panoramic-horizon-specification.md)
+- [Panoramic Horizon local implementation and verification](documentation/panoramic-horizon-implementation.md)
+
 - [Diagram Architecture](docs/bth_diagram_architecture.md)
 - [Geometric Model](docs/measurement_groups/technical/geometric_model.md)
 - [SVG Requirements](docs/svg_requirements.md)
